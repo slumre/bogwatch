@@ -262,7 +262,7 @@
         <button class="btn ghost" id="btn-again">Try again</button>
         <button class="btn ghost" id="btn-see-lb">View leaderboard</button>
       </div>
-      <div class="footnote">Leaderboard entries are visible to everyone who plays this game.</div>
+      <div class="footnote">Scores are saved in this browser only &mdash; not shared with other players.</div>
     </div>
 
     <!-- LEADERBOARD -->
@@ -288,21 +288,27 @@
 "use strict";
 
 /* ---------------------------------------------------------------------
-   STORAGE HELPERS (persist across sessions via window.storage)
+   STORAGE HELPERS (persist via localStorage — works in any normal
+   browser, e.g. once this is hosted on GitHub Pages. Note this is
+   per-browser/per-device: the leaderboard here is local, not shared
+   across everyone who plays the hosted page.)
 --------------------------------------------------------------------- */
+const LS_BEST = 'bogwatch-personal-best';
+const LS_BOARD = 'bogwatch-leaderboard';
+
 async function getPersonalBest(){
   try{
-    const r = await window.storage.get('personal-best', false);
-    return r ? JSON.parse(r.value) : null;
+    const raw = localStorage.getItem(LS_BEST);
+    return raw ? JSON.parse(raw) : null;
   }catch(e){ return null; }
 }
 async function setPersonalBest(obj){
-  try{ await window.storage.set('personal-best', JSON.stringify(obj), false); }catch(e){}
+  try{ localStorage.setItem(LS_BEST, JSON.stringify(obj)); }catch(e){}
 }
 async function getLeaderboard(){
   try{
-    const r = await window.storage.get('leaderboard', true);
-    return r ? JSON.parse(r.value) : [];
+    const raw = localStorage.getItem(LS_BOARD);
+    return raw ? JSON.parse(raw) : [];
   }catch(e){ return []; }
 }
 async function submitScore(name, score, wave){
@@ -311,7 +317,7 @@ async function submitScore(name, score, wave){
     list.push({name: name.slice(0,16), score, wave, t: Date.now()});
     list.sort((a,b)=>b.score-a.score);
     list = list.slice(0,20);
-    await window.storage.set('leaderboard', JSON.stringify(list), true);
+    localStorage.setItem(LS_BOARD, JSON.stringify(list));
     return true;
   }catch(e){
     return false;
